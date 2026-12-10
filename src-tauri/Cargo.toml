@@ -1,0 +1,49 @@
+[package]
+name = "edgenote"
+version = "2.0.0"
+description = "A lightweight edge-docking sticky notes app"
+authors = ["nullhe"]
+edition = "2021"
+rust-version = "1.77.2"
+license = "MIT"
+repository = "https://github.com/nullhe/EdgeNote"
+readme = "../README.md"
+
+[lib]
+# Tauri 2 要求 lib 名与 package 名区隔，否则 Windows 上 cdylib 会与 bin 符号冲突
+name = "edgenote_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+raw-window-handle = "0.6"
+
+# 贴边轮询对延迟敏感，Windows 下绕开 Tauri 的 IPC 直接调 Win32。
+# 用 windows-sys 而非 windows crate：纯 FFI 绑定，不受 handle 包装类型演进的干扰。
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    # GetAsyncKeyState —— 判断拖动是否结束要用它读鼠标主键状态。
+    # 这个模块是 feature 门控的，漏了会直接编译不过。
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Gdi",
+] }
+
+[profile.release]
+# 体积优先 —— 安装包大小本身就是这个项目的对外卖点之一
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

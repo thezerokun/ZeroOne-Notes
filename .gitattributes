@@ -1,0 +1,17 @@
+# 默认让 Git 自动判断文本文件，并统一用 LF 存入仓库。
+# 这样 Windows 上克隆也不会因为换行符差异产生成片的假改动。
+* text=auto eol=lf
+
+# Windows 脚本必须是 CRLF，否则 cmd.exe 会解析失败（这个坑很隐蔽：
+# 双击后毫无反应，连日志都不生成）。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 图片与图标一律按二进制处理，禁止任何换行符转换
+*.png binary
+*.ico binary
+*.icns binary
+
+# 锁文件：不算作「生成物」，在 diff 中折叠显示
+pnpm-lock.yaml linguist-generated=true
+Cargo.lock linguist-generated=true

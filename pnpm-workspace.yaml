@@ -1,0 +1,15 @@
+# pnpm 11 起，包管理器设置从 package.json 的 `pnpm` 字段搬到了这里，
+# 且构建脚本白名单改成了 `allowBuilds` 这种「逐包显式表态」的写法。
+#
+# esbuild 依赖 postinstall 才能把平台二进制就位，不放行的话 `vite build` 直接失败。
+
+allowBuilds:
+  esbuild: true
+
+# 默认的 isolated 链接模式在 Windows 上会让 vue-tsc 解析不到自己的 @volar 依赖
+# （包在 .pnpm 里躺着，但没链到 vue-tsc 目录下）。改成扁平布局绕开这个问题。
+nodeLinker: hoisted
+
+# `pnpm run` 前不再重新校验依赖树。校验失败会以非零码退出，在 CI 里表现为
+# 「构建莫名其妙挂掉」，排查成本远高于收益。
+verifyDepsBeforeRun: false

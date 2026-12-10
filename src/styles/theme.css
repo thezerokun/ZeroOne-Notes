@@ -1,0 +1,168 @@
+/**
+ * 主题变量。窗口是 transparent + 无边框的，所有视觉都由这一层负责。
+ *
+ * 约定：
+ * - 深色为默认（`index.html` 的首屏内联脚本会先写好 data-theme，避免闪白）
+ * - 便签配色分「底色 / 边线 / 文字」三档，深浅主题各一套
+ * - 尺寸变量与 Rust 侧常量必须对齐：--handle-width 对应 edge.rs 的 PEEK_WIDTH
+ *   （收起时露在屏幕上的正好就是这条把手，数值不一致会出现缝隙或把手浮在窗口外）
+ */
+
+:root {
+  --handle-width: 6px;
+  --panel-radius: 12px;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------ 深色（默认） ------------------------------ */
+[data-theme="dark"] {
+  --bg: #1a1a1e;
+  --bg-panel: #232329;
+  --bg-raised: #2b2b33;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+
+  --text: #e9e9ec;
+  --text-sub: #97979f;
+  --text-hint: #5c5c66;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --accent: #7f9cff;
+  --accent-soft: rgba(127, 156, 255, 0.16);
+  --danger: #ff7b72;
+
+  /* 便签底色的明度档位。色相 / 饱和度由便签自己给（见 .tint 的 --note-h / --note-s），
+     只有明度随主题走 —— 于是同一张便签切主题会自动换档，不必为两套主题各存一份色值，
+     自定义色也因此天然可用。 */
+  --note-l-bg: 25%;
+  --note-l-bd: 36%;
+}
+
+/* ------------------------------ 浅色 ------------------------------ */
+[data-theme="light"] {
+  --bg: #f4f4f7;
+  --bg-panel: #ffffff;
+  --bg-raised: #fafafc;
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-active: rgba(0, 0, 0, 0.08);
+
+  --text: #1e1e24;
+  --text-sub: #6b6b76;
+  --text-hint: #a8a8b2;
+
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.16);
+
+  --accent: #3b62d9;
+  --accent-soft: rgba(59, 98, 217, 0.12);
+  --danger: #d1382f;
+
+  /* 浅色主题的明度档位调得很浅，所以上面那些色相/饱和度落到这里会自然变成
+     「彩纸」而不是「深色块」。顺带：底色浅 = 正文仍用深色 --text，对比度天然够。 */
+  --note-l-bg: 91%;
+  --note-l-bd: 81%;
+
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+/**
+ * 便签染色的唯一入口。
+ *
+ * 任何需要「用便签颜色」的元素，挂上 .tint、再用内联 style 给 --note-h / --note-s
+ * 两个裸数字即可（`tintVars()` 会打包好）。组件本身不需要知道便签是什么颜色，
+ * 只管用算好的 --note-bg / --note-bd。
+ *
+ * 为什么不给每个色名写一个类：那样自定义色就无处可放，而且每加一个预设
+ * 都要改 CSS。现在预设只是「一组预先调好的 h/s」，加色只需改 TS。
+ *
+ * 这里给的 h/s 是兜底值 —— 万一某个元素忘了传，会显示成中性灰，
+ * 而不是让 hsl() 因为缺变量整条失效（那会变成透明或黑块）。
+ */
+.tint {
+  --note-h: 240;
+  --note-s: 8%;
+  --note-bg: hsl(var(--note-h) var(--note-s) var(--note-l-bg));
+  --note-bd: hsl(var(--note-h) var(--note-s) var(--note-l-bd));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text);
+  /* 无边框窗口里没有系统滚动条，整体禁掉文本选中更接近原生应用手感 */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+  /* 输入区要能选中 */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+textarea {
+  resize: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-hint);
+}
+
+/* 尊重系统的「减少动态效果」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
