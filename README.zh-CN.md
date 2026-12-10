@@ -92,8 +92,8 @@
   [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
 
 ```bash
-git clone https://github.com/thezerokun/ZeroOneNotes.git
-cd ZeroOneNotes
+git clone https://github.com/thezerokun/ZeroOne-Notes.git
+cd ZeroOne-Notes
 pnpm install
 pnpm tauri dev      # 开发
 pnpm tauri build    # 打包 -> src-tauri/target/release/bundle/
