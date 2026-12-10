@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "EdgeNote",
+  "productName": "零一便签",
   "version": "2.0.0",
-  "identifier": "top.jiaodd.edgenote",
+  "identifier": "top.jiaodd.zeroone",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "EdgeNote",
+        "title": "零一便签",
         "width": 338,
         "height": 560,
         "minWidth": 240,
@@ -39,8 +39,8 @@
     "targets": ["nsis"],
     "publisher": "nullhe",
     "category": "Productivity",
-    "shortDescription": "Edge-docking sticky notes",
-    "longDescription": "A lightweight edge-docking sticky notes app. Notes slide out from the screen edge when your cursor approaches and tuck away when you leave.",
+    "shortDescription": "Simple, lightweight sticky notes",
+    "longDescription": "ZeroOne Notes (零一便签) is a simple, fast, local-only sticky notes app. Open it and write; no account, no sync, no telemetry. Edge docking is available as an optional extra.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

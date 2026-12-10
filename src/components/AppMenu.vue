@@ -110,7 +110,7 @@ const emit = defineEmits<{
 
     <button class="row action" @click="emit('about')">
       <Icon name="info" :size="13" />
-      <span class="label">关于 EdgeNote</span>
+      <span class="label">关于 零一便签</span>
     </button>
 
     <div class="sep" />

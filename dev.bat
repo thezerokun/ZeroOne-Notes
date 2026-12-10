@@ -1,11 +1,11 @@
 @echo off
 REM ============================================================
-REM  EdgeNote - start development mode with hot reload
+REM  ZeroOne Notes (零一便签) - start development mode with hot reload
 REM ============================================================
 setlocal
 cd /d "%~dp0"
 
-echo Starting EdgeNote in development mode...
+echo Starting ZeroOne Notes in development mode...
 echo Close this window to stop.
 echo.
 

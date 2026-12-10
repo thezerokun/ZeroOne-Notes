@@ -203,7 +203,7 @@ async function patchSettings(partial: Partial<Settings>) {
 
   if (partial.theme) {
     document.documentElement.dataset.theme = partial.theme;
-    localStorage.setItem("edgenote.theme", partial.theme);
+    localStorage.setItem("zeroone.theme", partial.theme);
   }
 
   await persistSettings();
@@ -654,6 +654,10 @@ onMounted(async () => {
     console.error("初始化失败", err);
   }
 
+  // 打开即可写：数据拉完后直接把焦点交给编辑器，不用再点一下
+  await nextTick();
+  editorRef.value?.focus();
+
   unlisteners.push(await events.onEdgeState(onEdgeState));
   unlisteners.push(
     await events.onTrayNewNote(() => {
@@ -813,7 +817,7 @@ onBeforeUnmount(() => {
 
     <div v-if="aboutOpen" class="modal-overlay" @mousedown="closeAbout">
       <div class="modal" @mousedown.stop>
-        <h2>EdgeNote</h2>
+        <h2>零一便签</h2>
         <p class="version">v{{ version }}</p>
 
         <dl>

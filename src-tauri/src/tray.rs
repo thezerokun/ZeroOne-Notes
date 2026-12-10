@@ -19,7 +19,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&show, &new_note, &separator, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("main")
-        .tooltip("EdgeNote")
+        .tooltip("零一便签")
         .menu(&menu)
         // 左键点击留给「唤出」，右键才弹菜单
         .show_menu_on_left_click(false)

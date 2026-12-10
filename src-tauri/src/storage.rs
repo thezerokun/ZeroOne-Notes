@@ -14,7 +14,9 @@ use std::sync::OnceLock;
 use anyhow::{Context, Result};
 use serde::{de::DeserializeOwned, Serialize};
 
-pub const APP_DIR_NAME: &str = "EdgeNote";
+pub const APP_DIR_NAME: &str = "ZeroOneNotes";
+/// 改名前的数据目录名。旧版本把它写成 `EdgeNote`，启动时做一次性迁移。
+const LEGACY_APP_DIR_NAME: &str = "EdgeNote";
 pub const NOTES_FILE: &str = "notes.json";
 pub const SETTINGS_FILE: &str = "settings.json";
 /// 便携模式开关：把此文件放在 exe 同级目录，数据就写在 exe 旁边的 `data/`。
@@ -39,7 +41,10 @@ fn resolve_data_dir() -> PathBuf {
     }
 
     if let Some(base) = platform_data_dir() {
-        return base.join(APP_DIR_NAME);
+        let dir = base.join(APP_DIR_NAME);
+        // 改名前的旧数据：只在新目录还不存在时复制一次，旧目录保持原样。
+        migrate_legacy_dir(&base, &dir);
+        return dir;
     }
 
     std::env::temp_dir().join(APP_DIR_NAME)
@@ -67,6 +72,39 @@ fn platform_data_dir() -> Option<PathBuf> {
     }
 }
 
+/// 把旧版 `EdgeNote` 目录里的便签与设置复制到新目录。
+///
+/// 用复制而不是移动：旧目录原样保留，迁移出问题时用户还能手动找回。
+/// 新目录一旦存在就不再迁移，避免旧数据覆盖用户在新版本里的修改。
+fn migrate_legacy_dir(base: &Path, target: &Path) {
+    if target.exists() {
+        return;
+    }
+    let legacy = base.join(LEGACY_APP_DIR_NAME);
+    if !legacy.is_dir() {
+        return;
+    }
+    if let Err(err) = fs::create_dir_all(target) {
+        eprintln!("[zeroone] 创建数据目录 {} 失败: {err}", target.display());
+        return;
+    }
+
+    let mut complete = true;
+    for name in [NOTES_FILE, SETTINGS_FILE, "notes.json.bak", "settings.json.bak"] {
+        let src = legacy.join(name);
+        if src.is_file() && fs::copy(&src, target.join(name)).is_err() {
+            complete = false;
+        }
+    }
+
+    // 迁移不完整时撤掉刚建的新目录，下次启动重试。
+    // 旧目录始终原样保留，撤掉的只会是这次复制出来的残缺副本。
+    if !complete {
+        eprintln!("[zeroone] 旧数据迁移不完整，已回滚，下次启动将重试");
+        let _ = fs::remove_dir_all(target);
+    }
+}
+
 pub fn notes_path() -> PathBuf {
     data_dir().join(NOTES_FILE)
 }
@@ -88,7 +126,7 @@ pub fn load_json<T: DeserializeOwned + Default>(path: &Path) -> T {
             let backup = path.with_extension("json.bak");
             let _ = fs::copy(path, &backup);
             eprintln!(
-                "[edgenote] {} 解析失败: {err}；已备份至 {}",
+                "[zeroone] {} 解析失败: {err}；已备份至 {}",
                 path.display(),
                 backup.display()
             );

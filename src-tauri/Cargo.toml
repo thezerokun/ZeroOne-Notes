@@ -1,17 +1,17 @@
 [package]
-name = "edgenote"
+name = "zeroone-notes"
 version = "2.0.0"
-description = "A lightweight edge-docking sticky notes app"
+description = "A simple, lightweight local sticky notes app"
 authors = ["nullhe"]
 edition = "2021"
 rust-version = "1.77.2"
 license = "MIT"
-repository = "https://github.com/nullhe/EdgeNote"
+repository = "https://github.com/thezerokun/ZeroOneNotes"
 readme = "../README.md"
 
 [lib]
 # Tauri 2 要求 lib 名与 package 名区隔，否则 Windows 上 cdylib 会与 bin 符号冲突
-name = "edgenote_lib"
+name = "zeroone_notes_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    edgenote_lib::run();
+    zeroone_notes_lib::run();
 }

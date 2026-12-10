@@ -3,11 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EdgeNote</title>
+    <title>零一便签</title>
     <script>
       // 首屏内联：在 CSS 加载前定好主题，避免浅色闪一下
       try {
-        const saved = localStorage.getItem("edgenote.theme");
+        // 兼容旧版本的键名，避免升级后浅色用户首屏闪一下深色
+        const saved =
+          localStorage.getItem("zeroone.theme") ??
+          localStorage.getItem("edgenote.theme");
         document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";

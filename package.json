@@ -1,8 +1,8 @@
 {
-  "name": "edgenote",
+  "name": "zeroone-notes",
   "private": true,
   "version": "2.0.0",
-  "description": "A lightweight edge-docking sticky notes app built with Tauri 2 and Vue 3",
+  "description": "A simple, lightweight local sticky notes app built with Tauri 2 and Vue 3",
   "type": "module",
   "scripts": {
     "dev": "vite",

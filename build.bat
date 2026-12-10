@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  EdgeNote - one click release build
+REM  ZeroOne Notes (零一便签) - one click release build
 REM  Output: src-tauri\target\release\bundle\nsis\*.exe
 REM ============================================================
 setlocal

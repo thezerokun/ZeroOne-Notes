@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-生成 EdgeNote 的图标源图（app-icon.png，1024x1024）。
+生成 零一便签（ZeroOne Notes）的图标源图（app-icon.png，1024x1024）。
 
 纯标准库实现：超采样光栅化 + 手写 PNG 编码，不依赖 Pillow。
 产出交给 `pnpm tauri icon app-icon.png` 生成各平台全套图标。
